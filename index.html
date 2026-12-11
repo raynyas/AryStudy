@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>AryStudy</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
+  <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Backdrop untuk Mobile Drawer -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- SIDEBAR NAVIGASI & HISTORI (Gaya Google Gemini) -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu Utama dan Histori">
+      <div class="sidebar-top">
+        <button type="button" class="icon-btn" id="sidebarCloseBtn" title="Tutup Menu" aria-label="Tutup Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <button type="button" class="new-chat-pill" id="newChatBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Sesi Belajar Baru</span>
+        </button>
+      </div>
+
+      <!-- Mode Belajar Cepat -->
+      <div class="sidebar-section">
+        <div class="sidebar-label">Alat Belajar</div>
+        <button type="button" class="nav-pill active" id="navChatBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Chat Pemandu</span>
+        </button>
+        <button type="button" class="nav-pill" id="navQuizBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Kuis Latihan</span>
+        </button>
+        <button type="button" class="nav-pill" id="navFlashcardBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Flashcard</span>
+        </button>
+      </div>
+
+      <!-- Histori Sesi -->
+      <div class="sidebar-section history-section">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">Histori Belajar</span>
+          <button type="button" class="text-mini-btn" id="clearHistoryBtn" title="Hapus Semua Histori">Hapus</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+      <!-- Penggunaan Token AI di Menu -->
+      <div class="sidebar-section token-usage-section">
+        <div class="sidebar-label-row">
+          <span class="sidebar-label">Kuota & Token AI</span>
+        </div>
+        <div class="token-usage-card" id="tokenUsageCard">
+          <!-- TPM: Token Per Menit -->
+          <div class="quota-block">
+            <div class="quota-row">
+              <span class="quota-label">TPM <strong id="tokenTpmVal">0</strong> / <span id="tokenTpmLimit">250.000</span></span>
+              <span class="token-percent-badge" id="tokenTpmPercent">0%</span>
+            </div>
+            <div class="token-progress-track" aria-hidden="true">
+              <div class="token-progress-fill" id="tokenTpmBar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- RPD: Request Per Hari -->
+          <div class="quota-block">
+            <div class="quota-row">
+              <span class="quota-label">RPD <strong id="tokenRpdVal">0 / 500</strong></span>
+              <span class="token-percent-badge" id="tokenRpdPercent">0%</span>
+            </div>
+            <div class="token-progress-track" aria-hidden="true">
+              <div class="token-progress-fill" id="tokenRpdBar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- RPM & Akumulasi Total -->
+          <div class="quota-row quota-rpm-row">
+            <span class="quota-label">RPM <strong id="tokenRpmVal">0 / 15</strong></span>
+            <span class="quota-sub-pct" id="tokenRpmPercent">0%</span>
+          </div>
+
+          <div class="token-usage-breakdown">
+            <span title="Token Input">In <strong id="tokenInputVal">0</strong></span>
+            <span title="Token Output">Out <strong id="tokenOutputVal">0</strong></span>
+            <span title="Token Berpikir">Think <strong id="tokenThoughtVal">0</strong></span>
+          </div>
+          <div class="token-session-sub">
+            <span>Total: <strong id="tokenTotalVal">0</strong></span>
+            <span id="tokenSessionSub">Sesi: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian Bawah Sidebar: Tema & Settings -->
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-pill" id="themeToggleBtn">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeLabel">Mode Gelap</span>
+        </button>
+        <button type="button" class="nav-pill" id="openSettingsBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA UTAMA -->
+    <main class="main-area">
+      <!-- Top Bar (Judul di paling atas bagian kiri aplikasi) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="sidebarOpenBtn" title="Buka Menu" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <a href="#" class="brand-title" id="brandResetBtn" title="AryStudy">
+            <svg class="brand-sparkle" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path>
+            </svg>
+            <span>AryStudy</span>
+          </a>
+        </div>
+
+        <div class="topbar-right">
+          <div class="model-status-pill" id="topModelBadge" title="Status Koneksi & Model AI">
+            <span class="status-dot" id="topStatusDot"></span>
+            <span id="topModelText">Gemini 4 Hydrogen</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: CHAT BELAJAR -->
+      <section class="view-container active" id="chatView">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="chat-container" id="chatContainer">
+            <!-- Welcome Screen (Gaya Gemini) -->
+            <div class="welcome-screen" id="welcomeScreen">
+              <div class="welcome-avatar-wrap" id="welcomeAvatarWrap"></div>
+              <h1 class="welcome-title">Halo, mau belajar apa hari ini?</h1>
+              <p class="welcome-subtitle">
+                Ditenagai <strong>AI Tutor</strong> untuk memandumu memahami <strong>cara berpikir dan langkah penyelesaiannya</strong> secara bertahap—bukan sekadar memberi jawaban akhir.
+              </p>
+
+              <div class="suggestion-grid">
+                <button type="button" class="suggestion-card" data-prompt="Bantu aku memahami cara menyelesaikan persamaan kuadrat 2x² - 7x + 3 = 0 langkah demi langkah.">
+                  <span class="suggestion-tag">Matematika</span>
+                  <span class="suggestion-text">Bedah alur penyelesaian persamaan kuadrat 2x² - 7x + 3 = 0</span>
+                </button>
+                <button type="button" class="suggestion-card" data-prompt="Jelaskan cara kerja subnetting IPv4 /26 secara bertahap sampai aku bisa menghitung jumlah host sendiri.">
+                  <span class="suggestion-tag">Jaringan Komputer</span>
+                  <span class="suggestion-text">Pahami konsep & hitungan subnetting IPv4 /26</span>
+                </button>
+                <button type="button" class="suggestion-card" data-prompt="Aku ingin belajar logika perulangan (looping) dan array di JavaScript tanpa langsung dikasih kode jadi.">
+                  <span class="suggestion-tag">Pemrograman</span>
+                  <span class="suggestion-text">Latihan logika algoritma looping & array bertahap</span>
+                </button>
+                <button type="button" class="suggestion-card" data-action="upload">
+                  <span class="suggestion-tag">Analisis Materi</span>
+                  <span class="suggestion-text">Unggah foto soal atau file catatan untuk dibedah bersama</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Daftar Pesan Chat -->
+            <div class="messages-list" id="messagesList"></div>
+          </div>
+        </div>
+
+        <!-- Floating Pill Input Bar (Gaya Gemini) -->
+        <div class="composer-wrapper">
+          <div class="composer-box">
+            <!-- Preview Lampiran File / Gambar -->
+            <div class="attachment-preview-bar" id="attachmentPreviewBar" hidden></div>
+
+            <div class="composer-row">
+              <input type="file" id="studyFileInput" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf" hidden />
+              <button type="button" class="composer-icon-btn" id="attachBtn" title="Tambahkan Gambar Soal atau File Materi" aria-label="Tambahkan File atau Gambar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+
+              <textarea
+                id="chatInput"
+                rows="1"
+                placeholder="Tulis soal, konsep, atau tempel materi yang ingin dipelajari..."
+                aria-label="Input materi belajar"
+              ></textarea>
+
+              <button type="button" class="send-pill-btn" id="sendBtn" title="Kirim" aria-label="Kirim" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div class="composer-tools-row">
+              <button type="button" class="tool-chip-btn" id="searchToggleBtn" aria-pressed="false" title="Aktifkan Google Search Grounding untuk referensi web terkini">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Riset Web</span>
+              </button>
+              <button type="button" class="tool-chip-btn" id="diagramBtn" title="Buat diagram konsep visual dengan Gemini Nano Banana 2.1">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span>Diagram Konsep</span>
+              </button>
+            </div>
+          </div>
+          <div class="composer-hint">AryStudy AI — streaming bertahap, riset web, audio tutor, & diagram visual.</div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: KUIS INTERAKTIF -->
+      <section class="view-container" id="quizView">
+        <div class="tool-scroll">
+          <div class="tool-container">
+            <div class="tool-header">
+              <div>
+                <h2 class="tool-title">Kuis Latihan Bertahap</h2>
+                <p class="tool-desc">Kerjakan semua soal dulu, lalu lihat skor akhir beserta pembahasan lengkapnya.</p>
+              </div>
+              <div class="tool-controls">
+                <input type="file" id="quizFileInput" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf" hidden />
+                <button type="button" class="outline-pill-btn quiz-attach-btn" id="quizAttachBtn" title="Tambahkan Gambar Soal atau File Materi" aria-label="Tambahkan File atau Gambar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>File / Gambar</span>
+                </button>
+                <input type="text" id="quizTopicInput" class="pill-input" placeholder="Topik atau jumlah soal (misal: 10 soal Jaringan)..." />
+                <button type="button" class="primary-pill-btn" id="generateQuizBtn">Buat Kuis</button>
+              </div>
+              <div class="attachment-preview-bar quiz-attachment-bar" id="quizAttachmentPreviewBar" hidden></div>
+            </div>
+
+            <div class="quiz-card" id="quizCard"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FLASHCARD 3D -->
+      <section class="view-container" id="flashcardView">
+        <div class="tool-scroll">
+          <div class="tool-container">
+            <div class="tool-header">
+              <div>
+                <h2 class="tool-title">Flashcard Konsep & Alur</h2>
+                <p class="tool-desc">Ketuk kartu untuk membalik antara pertanyaan pemicu dan langkah cara berpikirnya.</p>
+              </div>
+              <div class="tool-controls">
+                <input type="file" id="flashcardFileInput" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css,.pdf" hidden />
+                <button type="button" class="outline-pill-btn quiz-attach-btn" id="flashcardAttachBtn" title="Tambahkan Gambar Soal atau File Materi" aria-label="Tambahkan File atau Gambar">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>File / Gambar</span>
+                </button>
+                <input type="text" id="flashcardTopicInput" class="pill-input" placeholder="Topik atau jumlah kartu (misal: 8 kartu Fisika)..." />
+                <button type="button" class="primary-pill-btn" id="generateFlashcardBtn">Buat Kartu</button>
+              </div>
+              <div class="attachment-preview-bar quiz-attachment-bar" id="flashcardAttachmentPreviewBar" hidden></div>
+            </div>
+
+            <div class="flashcard-stage" id="flashcardStage"></div>
+          </div>
+        </div>
+      </section>
+
+  <!-- MODAL SETTINGS (Simple & Rapi) -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Settings</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Tutup Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- PROFIL AI TUTOR -->
+        <div class="settings-card">
+          <div class="settings-card-title">Profil AI Tutor</div>
+
+          <div class="profile-row">
+            <div class="profile-avatar-preview" id="settingsAvatarPreview"></div>
+
+            <div class="profile-actions-col">
+              <div class="button-group-wrap">
+                <input type="file" id="avatarFileInput" accept="image/*" hidden />
+                <button type="button" class="outline-pill-btn" id="uploadAvatarBtn">Pilih Foto</button>
+                <button type="button" class="outline-pill-btn" id="editAvatarLayoutBtn" hidden>Atur Tata Letak</button>
+                <button type="button" class="danger-pill-btn" id="deleteAvatarBtn" hidden>Hapus Foto</button>
+              </div>
+              <span class="helper-text">Atur posisi dan ukuran foto sebelum disimpan.</span>
+            </div>
+          </div>
+
+          <!-- Editor Tata Letak & Ukuran Foto Profil (Muncul saat upload / edit) -->
+          <div class="cropper-box" id="avatarCropperBox" hidden>
+            <div class="cropper-stage-wrap">
+              <div class="cropper-circle" id="cropperCircle" title="Geser foto untuk mengatur posisi">
+                <img id="cropperImg" alt="Pratinjau Foto Profil AI" draggable="false" />
+              </div>
+              <span class="helper-text">Seret foto di dalam lingkaran atau gunakan pengatur di bawah</span>
+            </div>
+
+            <div class="slider-list">
+              <label class="slider-item">
+                <span>Ukuran (Zoom)</span>
+                <input type="range" id="cropZoomSlider" min="1" max="3" step="0.02" value="1" />
+                <span class="slider-val" id="cropZoomVal">100%</span>
+              </label>
+              <label class="slider-item">
+                <span>Posisi Kiri / Kanan</span>
+                <input type="range" id="cropXSlider" min="-100" max="100" step="1" value="0" />
+                <span class="slider-val" id="cropXVal">0</span>
+              </label>
+              <label class="slider-item">
+                <span>Posisi Atas / Bawah</span>
+                <input type="range" id="cropYSlider" min="-100" max="100" step="1" value="0" />
+                <span class="slider-val" id="cropYVal">0</span>
+              </label>
+            </div>
+
+            <div class="cropper-footer">
+              <button type="button" class="outline-pill-btn" id="cancelCropBtn">Batal</button>
+              <button type="button" class="primary-pill-btn" id="confirmCropBtn">Konfirmasi & Simpan Foto</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="aiNameInput">Nama AI Tutor</label>
+            <div class="inline-input-row">
+              <input type="text" id="aiNameInput" class="clean-input" placeholder="Gemini Tutor" maxlength="32" />
+              <button type="button" class="outline-pill-btn" id="saveAiNameBtn">Simpan Nama</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Singkat -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Script Modules -->
+  <script src="js/gemini-config.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script src="js/study-tools.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

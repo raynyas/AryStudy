@@ -1,0 +1,17 @@
+{
+  "name": "AryStudy - Google Gemini Study Companion",
+  "short_name": "AryStudy",
+  "description": "Aplikasi belajar interaktif step-by-step ditenagai Google Gemini AI.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0D0D0F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230D0D0F'/%3E%3Cpath d='M96 36L111 81L156 96L111 111L96 156L81 111L36 96L81 81Z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
